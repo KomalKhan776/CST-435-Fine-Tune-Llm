@@ -19,6 +19,12 @@ services:
         value: "1"                                  # runtime never re-downloads
       - key: QUANTIZE
         value: int8
+      - key: MAX_RESIDENT_MODELS
+        value: "1"        # 512 MB fits torch + one int8 t5-small; models take turns
+      - key: MALLOC_ARENA_MAX
+        value: "2"        # fewer glibc arenas = less memory held by idle threads
+      - key: OMP_NUM_THREADS
+        value: "1"
       - key: FINE_TUNED_MODEL
         sync: false     # e.g. your-hf-user/inboxbrief-t5-small
       - key: ZERO_SHOT_MODEL
