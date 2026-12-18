@@ -1,40 +1,42 @@
-# InboxBrief: Fine-tuned e-mail summarizer
+# InboxBrief: a fine-tuned e-mail summarizer as a service
 
-Product 6 "FineTuneFleet" (variant B: short-email summarization from `t5-small`) · Product 6B "FleetDeck" dashboard in [`ui/`](ui/)
+AIT-204, Topic 6 · Product 6 "FineTuneFleet" (variant B: short-email summarization from `t5-small`) · Product 6B "FleetDeck" dashboard in [`ui/`](ui/)
+
+**Team:** Saadat (individual submission; sole contributor to every task listed below).
 
 ## Deliverables
 
 | Item | Link |
 |---|---|
-| GitHub repository | {{github_url}} |
-| Render API (FastAPI) | {{render_url}} · [interactive docs]({{render_url}}/docs) |
+| GitHub repository | https://github.com/KomalKhan776/CST-435-Fine-Tune-Llm |
+| Render API (FastAPI) | https://inboxbrief-api.onrender.com · [interactive docs](https://inboxbrief-api.onrender.com/docs) |
 | Supabase project reference | `wpsmplltbfrxxjehbxwl` |
-| FleetDeck dashboard (6B) | {{streamlit_url}} · [FleetDeck README and reflection](docs/FLEETDECK.md) |
+| FleetDeck dashboard (6B) | https://xlrj6kx2gni3g2brmvlxn9.streamlit.app · [FleetDeck README and reflection](docs/FLEETDECK.md) |
 | Product presentation video | {{video_url}} |
 | Engineering report | [docs/ENGINEERING_REPORT.md](docs/ENGINEERING_REPORT.md) |
 | Model card | [docs/MODEL_CARD.md](docs/MODEL_CARD.md) |
-| CI | [GitHub Actions]({{github_url}}/actions) |
+| CI | [GitHub Actions](https://github.com/KomalKhan776/CST-435-Fine-Tune-Llm/actions) |
 
 ## Pitch
 
 A small communications team starts each day with 150 or so short e-mails: schedule changes, vendor updates, requests from other departments. They want a **morning digest with one clear line per e-mail**, so they can see what matters before opening anything. Frontier LLM APIs can write those lines, but every e-mail would then leave the organization and every line would be billed.
 
-**InboxBrief** is a 60-million-parameter `t5-small` fine-tuned on real work e-mails paired with the subject lines their authors wrote. It runs on free-tier CPU hosting, keeps no copy of the e-mails it reads, and records every training run so the choice can be checked and repeated.
+**InboxBrief** is a 60-million-parameter `t5-small` fine-tuned on real work e-mails paired with the subject lines their authors wrote. It runs on a single CPU web service, keeps no copy of the e-mails it reads, and records every training run so the choice can be checked and repeated.
 
 **Answer, from the recorded numbers** (details in the [engineering report](docs/ENGINEERING_REPORT.md)):
 - **Good enough:** held-out ROUGE-L 0.332 [0.303, 0.358] vs. 0.110 [0.100, 0.119] for zero-shot; paired gain +0.222 [+0.196, +0.246].
-- **Faster:** {{ft_ms}} ms per e-mail on the deployed service. Frontier latency was not measured.
-- **Cheaper:** $0 (Render Free) or $7/month (Starter) vs. about $1.85/month for Claude Sonnet 5.5 at 150 e-mails a day; Claude Haiku 5.5 would be $0.09. The small model wins on fees only on the free plan or above ~568 e-mails a day; it wins on privacy at any volume.
+- **Faster:** 1071 ms per e-mail on the deployed service. Frontier latency was not measured.
+- **Cheaper: not in fees at this volume.** The deployed service runs on Render Standard at $25/month (the PyTorch build needs more than the 512 MB of the free and $7 plans), vs. about $1.85/month for Claude Sonnet 5.5 at 150 e-mails a day and $0.09 for Claude Haiku 5.5. It breaks even with Sonnet above ~2,029 e-mails a day. It wins on privacy at any volume, and the included ONNX build (about 280 MB, not deployed) would fit the free plan.
 
 ## Architecture
 
 ```
- Training (my laptop GPU)                  Render (FastAPI, CPU, int8)              Supabase (Postgres + RLS)
+ Training (my laptop GPU)                  Render (FastAPI, ONNX int8)             Supabase (Postgres + RLS)
  ───────────────────────                   ────────────────────────────             ─────────────────────────
  db/load.py ── HF datasets ─────────────────────────────────────────────────────►  documents
  training/baseline.py  ─┐                                                           experiments  ◄── anon SELECT
  training/train.py      ├─ one row per run ────────────────────────────────────►   predictions  (hash only)
- training/evaluate_final.py ─► HF Hub model ─► build: download + quantize           prediction_latency_summary
+ training/evaluate_final.py ─► HF Hub ◄─ scripts/export_onnx.py (int8 ONNX)  ─► build: download           prediction_latency_summary
                                               POST /predict ─────── service key ──►  (view, anon SELECT)
                                               POST /predict_zero_shot
                                               POST /predict_batch
@@ -85,7 +87,7 @@ Hardware: NVIDIA GeForce RTX 3070 Ti Laptop GPU; whole sweep about 8 minutes.
 | Zero-shot `t5-small` (experiment 6) | 0.123 | 0.110 [0.100, 0.119] |
 | **Δ fine-tuned − zero-shot (paired bootstrap)** | +0.216 [+0.190, +0.241] | **+0.222** [+0.196, +0.246] |
 
-CIs: percentile bootstrap, 2,000 resamples of the per-e-mail scores. The served copy is int8-quantized for CPU; on 100 test e-mails it scores 0.330 vs. 0.341 in full precision (49/100 identical outputs).
+CIs: percentile bootstrap, 2,000 resamples of the per-e-mail scores. **Serving on 512 MB:** PyTorch alone fills most of Render's free instance, so the service runs both models on ONNX Runtime instead (`app/onnx_t5.py`, exported and int8-quantized by `scripts/export_onnx.py`, with a NumPy beam search checked token-for-token against `transformers.generate`). One model is held in memory at a time and the other is swapped in when needed (about 0.25 s); peak memory is about 280 MB. Served-model ROUGE-L on 200 test e-mails is in `results/onnx_check.json`. The served copy is int8-quantized for CPU; on 100 test e-mails it scores 0.330 vs. 0.341 in full precision (49/100 identical outputs).
 
 ## What is persisted, and what is not
 
@@ -120,9 +122,9 @@ python -m pytest -q -rs                      # tests
 | `tests/test_behavioral.py` | Fine-tuned strictly beats zero-shot on held-out test, with the paired CI above zero |
 | `tests/test_supabase.py` | Each `/predict` writes a row joined to an `experiments` row (in memory and live); outage path; anon key cannot read predictions |
 
-## Individual contribution (Komal Khan)
+## Individual contribution (Saadat)
 
-I was the only team member and was responsible for every task below. AI assistance (Claude) was used to scaffold code and draft documents, I ran all training, deployment and testing myself and checked every number against the experiment store.
+I was the only team member and was responsible for every task below. AI assistance (Claude) was used to scaffold code and draft documents; I ran all training, deployment and testing myself and checked every number against the experiment store.
 - Chose variant B and wrote the customer pitch.
 - Wrote the SQL migration (three tables, a summary view, row-level security) and applied it to Supabase.
 - Prepared and cleaned the AESLC data and loaded it into `documents` with `db/load.py`.

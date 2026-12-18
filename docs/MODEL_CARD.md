@@ -2,7 +2,7 @@
 
 **What it does.** Reads the body of one short work e-mail and writes a one-line summary in the style of a subject line, for a team's daily digest.
 
-**Model.** `t5-small` (60 M parameters, Raffel et al., 2020), fine-tuned with the Hugging Face `Seq2SeqTrainer`. Served run: `ft_t5_small_cfg_c_lr0.0005_bs32_ep4`. It is served on CPU as an int8 dynamically quantized copy; on 100 test e-mails the int8 copy scores ROUGE-L 0.330 against 0.341 for full precision, with 49/100 identical outputs.
+**Model.** `t5-small` (60 M parameters, Raffel et al., 2020), fine-tuned with the Hugging Face `Seq2SeqTrainer`. Served run: `ft_t5_small_cfg_c_lr0.0005_bs32_ep4`. It is served on CPU through ONNX Runtime as an int8 quantized copy (see `results/onnx_check.json` for its test score). In the PyTorch int8 check on 100 test e-mails the int8 copy scores ROUGE-L 0.330 against 0.341 for full precision, with 49/100 identical outputs.
 
 **Baseline.** The same `t5-small` with its pre-training `summarize:` prefix and no fine-tuning.
 

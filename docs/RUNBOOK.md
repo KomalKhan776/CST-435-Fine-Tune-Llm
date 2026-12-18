@@ -60,7 +60,7 @@ In GitHub → Settings → Secrets and variables → Actions, add `SUPABASE_URL`
 ```powershell
 python -m scripts.fill_numbers --api https://<service>.onrender.com
 ```
-This writes your real results into the README, report, model card and FleetDeck README. Then replace the remaining link placeholders by hand: `{{github_url}}`, `{{render_url}}`, `wpsmplltbfrxxjehbxwl`, `{{streamlit_url}}`, `{{video_url}}`. Read the report once and adjust any sentence your numbers no longer support.
+This writes your real results into the README, report, model card and FleetDeck README. Then replace the remaining link placeholders by hand: `{{github_url}}`, `{{render_url}}`, `{{supabase_ref}}`, `{{streamlit_url}}`, `{{video_url}}`. Read the report once and adjust any sentence your numbers no longer support.
 
 ## 7. FleetDeck on Streamlit Community Cloud (20 min)
 1. share.streamlit.io → Create app → your repo and branch → main file `ui/app.py`. Under Advanced settings choose Python 3.11.

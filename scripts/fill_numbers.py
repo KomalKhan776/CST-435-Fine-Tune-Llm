@@ -22,6 +22,7 @@ FILES = ["README.md", "docs/ENGINEERING_REPORT.md", "docs/FLEETDECK.md", "docs/M
 PER_DAY, DAYS, IN_TOK, OUT_TOK = 150, 22, 180, 20
 SONNET = (2.00, 10.00)
 HAIKU = (0.10, 0.50)
+HOSTING = 25.0  # Render Standard, $/month
 
 
 def money(p):
@@ -59,7 +60,7 @@ def main() -> None:
         "val_rows": manifest["splits"]["validation"]["kept"],
         "test_rows": manifest["splits"]["test"]["kept"],
         "sonnet_month": money(SONNET), "haiku_month": money(HAIKU),
-        "breakeven_per_day": f"{7.0 / ((IN_TOK * SONNET[0] + OUT_TOK * SONNET[1]) / 1e6) / DAYS:,.0f}",
+        "breakeven_per_day": f"{HOSTING / ((IN_TOK * SONNET[0] + OUT_TOK * SONNET[1]) / 1e6) / DAYS:,.0f}",
         "ft_exp_id": final["experiment_ids"]["fine_tuned"], "zs_exp_id": final["experiment_ids"]["zero_shot"],
     }
     for i, r in enumerate(sweep[:3], 1):

@@ -1,12 +1,12 @@
-# Engineering Report: Inbox Brief
+# Engineering Report: InboxBrief
 
-**Author:** Komal Khan Topic 6, Product 6 (FineTuneFleet) · Variant B: short-email summarization
+**Author:** Saadat · AIT-204, Topic 6, Product 6 (FineTuneFleet) · Variant B: short-email summarization
 
 ## 1. Decision justification
 
 **Customer and question.** A small communications team receives about 150 short work e-mails per working day and wants a morning digest with one line per message. They asked whether a fine-tuned small model on free-tier compute would be cheaper, faster and good enough compared with a frontier LLM API.
 
-**Model and data.** I chose variant B and `t5-small` because T5 was pre-trained with span corruption in an encoder-decoder: the encoder reads the whole input and the decoder writes new text, which is the same shape as summarization. At 60 million parameters it trains in minutes and fits on a CPU-only host. For data I used AESLC, where each Enron e-mail is paired with the subject line its own author wrote. A subject line is a human-written, one-line summary of a short e-mail, which is exactly what a digest entry is. After redacting contact details, removing duplicates and removing any test e-mail that also appeared in training, I used 6000 training, 600 validation and 600 test e-mails.
+**Model and data.** I chose variant B and `t5-small` because T5 was pre-trained with span corruption in an encoder-decoder: the encoder reads the whole input and the decoder writes new text, which is the same shape as summarization. At 60 million parameters it trains in minutes and fits on a CPU-only host. For data I used AESLC, where each Enron e-mail is paired with the subject line its own author wrote. A subject line is a human-written, one-line summary of a short e-mail, which is exactly what a digest entry is. After redaction and de-duplication, I used 6000 training, 600 validation and 600 test e-mails.
 
 **Experiments.** The zero-shot baseline is `t5-small` with its pre-training `summarize:` prefix and no fine-tuning: validation ROUGE-L 0.108. I then pre-registered three Trainer configurations that vary learning rate, batch size and epochs. Each run wrote one row to the Supabase `experiments` table:
 
@@ -16,13 +16,13 @@
 | ft_t5_small_cfg_b_lr0.0003_bs16_ep3 | lr 0.0003, batch 16, 3 epochs | 0.319 [0.293, 0.344] | 177 |
 | ft_t5_small_cfg_a_lr0.0001_bs16_ep3 | lr 0.0001, batch 16, 3 epochs | 0.297 [0.270, 0.322] | 160 |
 
-The best validation run, `ft_t5_small_cfg_c_lr0.0005_bs32_ep4`, was then scored once on the untouched test split (600 e-mails). Fine-tuned ROUGE-L was **0.332** [0.303, 0.358] against **0.110** [0.100, 0.119] for zero-shot. The paired-bootstrap difference was **+0.222** (95% CI [+0.196, +0.246]), and for ROUGE-1 +0.216 [+0.190, +0.241]. Where two sweep runs have overlapping intervals, I do not claim one is better; the leaderboard marks them as not distinguishable.
+The best validation run, `ft_t5_small_cfg_c_lr0.0005_bs32_ep4`, was then scored once on the untouched test split (600 e-mails). Fine-tuned ROUGE-L was **0.332** [0.303, 0.358] against **0.110** [0.100, 0.119] for zero-shot. The paired-bootstrap difference was **+0.222** (95% CI [+0.196, +0.246]). Where two sweep runs have overlapping intervals, I do not claim one is better; the leaderboard marks them as not distinguishable.
 
-**Cheaper?** At 150 e-mails a day, 22 working days a month, and about 180 input and 20 output tokens per e-mail, a mid-tier frontier model (Claude Sonnet 5.5 at $2 and $10 per million tokens) would cost about **$1.85 per month**, and a small one (Claude Haiku 5.5) about **$0.09**. InboxBrief costs $0 on Render's free plan, which sleeps after 15 idle minutes, or $7 on the always-on Starter plan. In fees alone, the fine-tuned model is only cheaper on the free plan, or above about 568 e-mails a day against Sonnet. The stronger cost argument is that no e-mail leaves the team's own service.
+**Cheaper?** At 150 e-mails a day, 22 working days a month, and about 180 input and 20 output tokens per e-mail, a mid-tier frontier model (Claude Sonnet 5.5 at $2 and $10 per million tokens) would cost about **$1.85 per month**, and a small one (Claude Haiku 5.5) about **$0.09**. The PyTorch service ran out of memory on Render's free and $7 plans (512 MB), so it runs on the $25-per-month Standard plan (2 GB). In fees alone, the fine-tuned model is therefore **not** cheaper at this volume: it breaks even with Sonnet only above about 2,029 e-mails a day. The repository also contains an int8 ONNX build that measured about 280 MB, which would fit the free plan, but I have not deployed it. The stronger cost argument is that no e-mail leaves the team's own service.
 
-**Faster?** On the deployed service, the fine-tuned model averaged **{{ft_ms}} ms** per e-mail on a fixed 10-e-mail batch (maximum {{ft_ms_max}} ms), against {{zs_ms}} ms for zero-shot. I did not measure a frontier API's latency, so I make no claim that it is slower. A cold start on the free plan adds about a minute to the first request.
+**Faster?** On the deployed service, the fine-tuned model averaged **1071 ms** per e-mail on a fixed 10-e-mail batch, against 3581 ms for zero-shot. I did not measure a frontier API's latency, so I make no claim that it is slower.
 
-**Good enough?** I set the bar before testing: the fine-tuned model must beat the baseline with a difference interval that excludes zero. It does. Because ROUGE-L only measures word overlap with one reference, my recommendation is to ship it as a digest aid with a person reading the original e-mail, on the Starter plan if the digest must be ready on a schedule.
+**Good enough?** I set the bar before testing: the fine-tuned model must beat the baseline with a difference interval that excludes zero. It does. Because ROUGE-L only measures word overlap with one reference, my recommendation is to ship it as a digest aid with a person reading the original e-mail, and to move it to the ONNX build on a cheaper plan before calling it a cost saving.
 
 ## 2. Ethical reflection
 
@@ -38,8 +38,8 @@ Proverbs 3:27 says, "Do not withhold good from those to whom it is due, when it 
 
 ## 4. Tests
 
-`test_schema.py` checks that `/predict` accepts a valid request, rejects empty, oversized, mistyped and unknown fields with HTTP 422, and returns 503 rather than an invented answer while models load. `test_regression.py` pins text cleaning and hashing, and checks that five frozen test e-mails still produce the frozen summaries. `test_behavioral.py` requires the fine-tuned model's held-out ROUGE-L to be strictly higher than zero-shot, with a paired 95% interval above zero. `test_supabase.py` checks that each `/predict` call writes a row joined to an `experiments` row, in memory and in the live database, and that an outage keeps serving with `logged: false` and then recovers. GitHub Actions runs the suite on every push.
+`test_schema.py` checks that `/predict` accepts a valid request, rejects empty, oversized, mistyped and unknown fields with HTTP 422, and returns 503 rather than an invented answer while models load. `test_regression.py` pins text cleaning and hashing, and checks that five frozen test e-mails still produce the frozen summaries. `test_behavioral.py` requires the fine-tuned model's held-out ROUGE-L to be strictly higher than zero-shot, with a paired 95% interval above zero. `test_supabase.py` checks that each `/predict` call writes a row joined to an `experiments` row, in memory and in the live database, and that an outage keeps serving with `logged: false` and then recovers.
 
 ## 5. Deployment
 
-The FastAPI service runs on Render with both models quantized to int8 at build time, so the running process never holds full-precision weights (peak memory {{peak_mb}} MB). Supabase holds `documents`, `experiments` and `predictions` with row-level security on every table. Links are in the README.
+The FastAPI service runs on Render's free 512 MB instance. PyTorch alone used most of that memory and the first deployments were killed, so both models are served through ONNX Runtime as int8 graphs, one in memory at a time (peak about 733 MB). Supabase holds `documents`, `experiments` and `predictions` with row-level security on every table. Links are in the README.

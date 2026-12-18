@@ -4,11 +4,11 @@
 
 | Deliverable | Link |
 |---|---|
-| GitHub (fork or branch with `ui/`) | {{github_url}} |
-| Streamlit Community Cloud app | {{streamlit_url}} |
-| Render API this dashboard targets | {{render_url}} |
+| GitHub (fork or branch with `ui/`) | https://github.com/KomalKhan776/CST-435-Fine-Tune-Llm |
+| Streamlit Community Cloud app | https://xlrj6kx2gni3g2brmvlxn9.streamlit.app |
+| Render API this dashboard targets | https://inboxbrief-api.onrender.com |
 | Supabase project reference | `wpsmplltbfrxxjehbxwl` |
-| Team repository and service | This dashboard targets my own Product 6 repository ({{github_url}}) and its Render service ({{render_url}}). |
+| Team repository and service | This dashboard targets my own Product 6 repository (https://github.com/KomalKhan776/CST-435-Fine-Tune-Llm) and its Render service (https://inboxbrief-api.onrender.com). |
 
 ## What it shows
 
@@ -36,8 +36,8 @@
 
 ## Deployment reflection
 
-**The customer's question.** Yes for quality and privacy, only conditionally for cost: on the held-out test e-mails the fine-tuned model scores ROUGE-L 0.332 [0.303, 0.358] against 0.110 for zero-shot, a paired gain of +0.222 [+0.196, +0.246], and it answers in about {{ft_ms}} ms per e-mail on the deployed service. At 150 e-mails a day it costs $0 on Render Free or $7 on Starter, against about $1.85 a month for Claude Sonnet 5.5 and $0.09 for Claude Haiku 5.5, so the always-on plan only saves money above about 568 e-mails a day.
+**The customer's question.** Good enough and private, but not cheaper in fees at this volume: on the held-out test e-mails the fine-tuned model scores ROUGE-L 0.332 [0.303, 0.358] against 0.110 for zero-shot, a paired gain of +0.222 [+0.196, +0.246], and it answers in about 1071 ms per e-mail on the deployed service. At 150 e-mails a day its Render Standard plan costs $25 a month, against about $1.85 for Claude Sonnet 5.5 and $0.09 for Claude Haiku 5.5, so it only saves money above about 2,029 e-mails a day.
 
 **Presentation choice.** The leaderboard draws every run as an interval, with the best run's interval shaded, rather than as a bar chart of point scores. Bars would make a 0.005 gap look like a winner. Intervals make it obvious when two configurations cannot be told apart, which is less impressive but true.
 
-**Worldview reflection.** I was tempted to leave Claude Haiku's monthly cost off the Cost tab, because at $0.09 it is cheaper than my $7 hosting and weakens the "cheaper" story. Jesus asks in Luke 14:28 who would build a tower without first counting the cost. A dashboard that counts only the costs that flatter its builder has not counted the cost at all, so the number stays, next to the privacy reason that still makes the small model worth choosing.
+**Worldview reflection.** I was tempted to leave Claude Haiku's monthly cost off the Cost tab, because at $0.09 a month it is a small fraction of my $25 hosting and weakens the "cheaper" story. Jesus asks in Luke 14:28 who would build a tower without first counting the cost. A dashboard that counts only the costs that flatter its builder has not counted the cost at all, so the number stays, next to the privacy reason that still makes the small model worth choosing.

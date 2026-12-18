@@ -282,15 +282,17 @@ with tabs[3]:
         out_tokens = st.number_input("Tokens per summary returned", 5, 200, 20)
         preset = st.selectbox("Frontier model to compare with", list(PRICE_PRESETS))
         p_in, p_out = PRICE_PRESETS[preset]
-        hosting = st.radio("InboxBrief hosting plan", ["Render Free ($0, sleeps after 15 idle min)",
-                                                      "Render Starter ($7/month, always on)"], index=1)
+        plans = {"Render Standard ($25/month, 2 GB: what this service runs on)": 25.0,
+                 "Render Starter ($7/month, 512 MB: needs the ONNX build)": 7.0,
+                 "Render Free ($0, 512 MB, sleeps: needs the ONNX build)": 0.0}
+        hosting = st.radio("InboxBrief hosting plan", list(plans), index=0)
         st.caption("Prices are published list prices per million tokens, checked 18 Dec 2026: "
                    "[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), "
                    "[OpenAI](https://developers.openai.com/api/docs/pricing). No batch or caching discounts. "
                    "Frontier latency was **not measured** here; quality of the frontier model was **not measured** either.")
     monthly = per_day * days
     frontier = monthly * (in_tokens * p_in + out_tokens * p_out) / 1_000_000
-    ours = 0.0 if hosting.startswith("Render Free") else 7.0
+    ours = plans[hosting]
     with left:
         st.subheader("Monthly cost at your volume")
         k1, k2, k3 = st.columns(3)
@@ -299,10 +301,10 @@ with tabs[3]:
         k3.metric("InboxBrief on Render", f"${ours:,.2f}")
         rows = [{"Model": name, "Input $/M": pi, "Output $/M": po,
                  "Monthly cost": round(monthly * (in_tokens * pi + out_tokens * po) / 1e6, 2)} for name, (pi, po) in PRICE_PRESETS.items()]
-        rows.append({"Model": "InboxBrief (Render Starter)", "Input $/M": 0, "Output $/M": 0, "Monthly cost": 7.0})
+        rows.append({"Model": f"InboxBrief ({hosting.split(' (')[0]})", "Input $/M": 0, "Output $/M": 0, "Monthly cost": ours})
         st.dataframe(pd.DataFrame(rows).sort_values("Monthly cost"), hide_index=True, use_container_width=True)
-        breakeven = 7.0 / ((in_tokens * p_in + out_tokens * p_out) / 1e6) / days if (p_in or p_out) else float("inf")
-        st.write(f"With these assumptions, a $7/month always-on InboxBrief is cheaper than **{preset.split(' (')[0]}** "
+        breakeven = ours / ((in_tokens * p_in + out_tokens * p_out) / 1e6) / days if (p_in or p_out) else float("inf")
+        st.write(f"With these assumptions, a ${ours:,.0f}/month InboxBrief is cheaper than **{preset.split(' (')[0]}** "
                  f"above about **{breakeven:,.0f} e-mails per working day**. Below that, the API is cheaper in fees, "
                  "though every e-mail then leaves your systems for a third party.")
 
