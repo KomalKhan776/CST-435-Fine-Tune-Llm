@@ -120,9 +120,9 @@ python -m pytest -q -rs                      # tests
 | `tests/test_behavioral.py` | Fine-tuned strictly beats zero-shot on held-out test, with the paired CI above zero |
 | `tests/test_supabase.py` | Each `/predict` writes a row joined to an `experiments` row (in memory and live); outage path; anon key cannot read predictions |
 
-## Individual contribution (Saadat)
+## Individual contribution (Komal Khan)
 
-I was the only team member and was responsible for every task below. AI assistance (Claude) was used to scaffold code and draft documents; I ran all training, deployment and testing myself and checked every number against the experiment store.
+I was the only team member and was responsible for every task below. AI assistance (Claude) was used to scaffold code and draft documents, I ran all training, deployment and testing myself and checked every number against the experiment store.
 - Chose variant B and wrote the customer pitch.
 - Wrote the SQL migration (three tables, a summary view, row-level security) and applied it to Supabase.
 - Prepared and cleaned the AESLC data and loaded it into `documents` with `db/load.py`.
