@@ -1,8 +1,6 @@
-# InboxBrief: a fine-tuned e-mail summarizer as a service
+# InboxBrief: Fine-tuned e-mail summarizer
 
-AIT-204, Topic 6 · Product 6 "FineTuneFleet" (variant B: short-email summarization from `t5-small`) · Product 6B "FleetDeck" dashboard in [`ui/`](ui/)
-
-**Team:** Saadat (individual submission; sole contributor to every task listed below).
+Product 6 "FineTuneFleet" (variant B: short-email summarization from `t5-small`) · Product 6B "FleetDeck" dashboard in [`ui/`](ui/)
 
 ## Deliverables
 
