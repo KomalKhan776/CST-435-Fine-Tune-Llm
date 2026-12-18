@@ -1,8 +1,6 @@
-# InboxBrief: a fine-tuned e-mail summarizer as a service
+# InboxBrief: Fine-tuned e-mail summarizer
 
-AIT-204, Topic 6 · Product 6 "FineTuneFleet" (variant B: short-email summarization from `t5-small`) · Product 6B "FleetDeck" dashboard in [`ui/`](ui/)
-
-**Team:** Saadat (individual submission; sole contributor to every task listed below).
+Product 6 "FineTuneFleet" (variant B: short-email summarization from `t5-small`) · Product 6B "FleetDeck" dashboard in [`ui/`](ui/)
 
 ## Deliverables
 
@@ -122,7 +120,7 @@ python -m pytest -q -rs                      # tests
 | `tests/test_behavioral.py` | Fine-tuned strictly beats zero-shot on held-out test, with the paired CI above zero |
 | `tests/test_supabase.py` | Each `/predict` writes a row joined to an `experiments` row (in memory and live); outage path; anon key cannot read predictions |
 
-## Individual contribution (Saadat)
+## Individual contribution (Komal Khan)
 
 I was the only team member and was responsible for every task below. AI assistance (Claude) was used to scaffold code and draft documents; I ran all training, deployment and testing myself and checked every number against the experiment store.
 - Chose variant B and wrote the customer pitch.
