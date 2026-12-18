@@ -1,0 +1,44 @@
+{
+  "run_name": "final_test_fine_tuned",
+  "base_model": "t5-small",
+  "lr": null,
+  "batch_size": null,
+  "epochs": null,
+  "headline_metric": 0.33199229996869317,
+  "headline_metric_name": "rougeL",
+  "ci_low": 0.3032466545845222,
+  "ci_high": 0.3580933298390922,
+  "rouge1": 0.3391311426075358,
+  "rouge2": 0.19294806854365676,
+  "rougel": 0.33199229996869317,
+  "eval_split": "test",
+  "n_eval": 600,
+  "duration_seconds": 13.91,
+  "checkpoint_path": "hf://SAli303/inboxbrief-t5-small@fdb60ff16a4c116d9f8339b57ccb6a47711194ee",
+  "kind": "final_test",
+  "is_served": true,
+  "extra": {
+    "source_run": "ft_t5_small_cfg_c_lr0.0005_bs32_ep4",
+    "delta_vs_zero_shot": {
+      "rouge1": {
+        "delta": 0.21622871381870104,
+        "ci_low": 0.19018963604305786,
+        "ci_high": 0.24078043270083202,
+        "p_not_better": 0.0
+      },
+      "rougeL": {
+        "delta": 0.22179546096262664,
+        "ci_low": 0.1960392870076711,
+        "ci_high": 0.2462305711595561,
+        "p_not_better": 0.0
+      }
+    },
+    "int8_check": {
+      "n": 100,
+      "rougeL_fp32": 0.3410844812222521,
+      "rougeL_int8": 0.3298095894473604,
+      "identical_outputs": 49,
+      "mean_cpu_latency_ms": 240.19719399511814
+    }
+  }
+}

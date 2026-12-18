@@ -1,0 +1,14 @@
+# Training on a GPU laptop. Install torch for your CUDA first (see docs/RUNBOOK.md), then:
+fastapi==0.115.6
+pydantic==2.10.4
+httpx==0.28.1
+python-dotenv==1.0.1
+transformers==4.47.1
+datasets==3.2.0
+accelerate==1.2.1
+sentencepiece==0.2.0
+rouge-score==0.1.2
+nltk==3.9.1
+numpy>=1.26
+pytest==8.3.4
+protobuf==5.29.2

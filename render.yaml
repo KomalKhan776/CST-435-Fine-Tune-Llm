@@ -1,0 +1,35 @@
+# Render Blueprint: one free web service running the FastAPI app.
+services:
+  - type: web
+    name: inboxbrief-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python -m scripts.prefetch_models
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: HF_HOME
+        value: /opt/render/project/src/.hf_cache   # models downloaded at build time live here
+      - key: HF_HUB_OFFLINE
+        value: "1"                                  # runtime never re-downloads
+      - key: QUANTIZE
+        value: int8
+      - key: FINE_TUNED_MODEL
+        sync: false     # e.g. your-hf-user/inboxbrief-t5-small
+      - key: ZERO_SHOT_MODEL
+        value: t5-small
+      - key: FINE_TUNED_EXPERIMENT_ID
+        sync: false
+      - key: ZERO_SHOT_EXPERIMENT_ID
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: REQUEST_HASH_SECRET
+        generateValue: true

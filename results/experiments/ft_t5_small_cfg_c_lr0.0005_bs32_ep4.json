@@ -1,0 +1,28 @@
+{
+  "run_name": "ft_t5_small_cfg_c_lr0.0005_bs32_ep4",
+  "base_model": "t5-small",
+  "lr": 0.0005,
+  "batch_size": 32,
+  "epochs": 4,
+  "headline_metric": 0.3241625629272688,
+  "headline_metric_name": "rougeL",
+  "ci_low": 0.298081756716867,
+  "ci_high": 0.3492105967017731,
+  "rouge1": 0.32900715025715027,
+  "rouge2": 0.16061283818520658,
+  "rougel": 0.3241625629272688,
+  "eval_split": "validation",
+  "n_eval": 600,
+  "duration_seconds": 131.69,
+  "checkpoint_path": "checkpoints\\ft_t5_small_cfg_c_lr0.0005_bs32_ep4\\final",
+  "kind": "sweep",
+  "extra": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+    "best_epoch_by_val_loss": "checkpoints\\ft_t5_small_cfg_c_lr0.0005_bs32_ep4\\trainer\\checkpoint-564",
+    "best_val_loss": 3.0338752269744873,
+    "train_rows": 6000,
+    "seed": 42,
+    "tied_weights_checked": true
+  }
+}

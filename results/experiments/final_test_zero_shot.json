@@ -1,0 +1,23 @@
+{
+  "run_name": "final_test_zero_shot",
+  "base_model": "zero_shot",
+  "lr": null,
+  "batch_size": null,
+  "epochs": 0,
+  "headline_metric": 0.11019683900606651,
+  "headline_metric_name": "rougeL",
+  "ci_low": 0.100358641952809,
+  "ci_high": 0.11936441033994848,
+  "rouge1": 0.12290242878883476,
+  "rouge2": 0.04374677699217902,
+  "rougel": 0.11019683900606651,
+  "eval_split": "test",
+  "n_eval": 600,
+  "duration_seconds": 33.46,
+  "checkpoint_path": "t5-small",
+  "kind": "final_test",
+  "is_served": true,
+  "extra": {
+    "prompt_prefix": "summarize: "
+  }
+}

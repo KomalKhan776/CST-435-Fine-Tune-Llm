@@ -1,0 +1,24 @@
+{
+  "run_name": "zero_shot_t5_small_validation",
+  "base_model": "zero_shot",
+  "lr": null,
+  "batch_size": null,
+  "epochs": 0,
+  "headline_metric": 0.10792458562504223,
+  "headline_metric_name": "rougeL",
+  "ci_low": 0.09804520933998602,
+  "ci_high": 0.11785583862316619,
+  "rouge1": 0.11813687892338005,
+  "rouge2": 0.041537996952471685,
+  "rougel": 0.10792458562504223,
+  "eval_split": "validation",
+  "n_eval": 600,
+  "duration_seconds": 27.95,
+  "checkpoint_path": "t5-small",
+  "kind": "zero_shot",
+  "extra": {
+    "prompt_prefix": "summarize: ",
+    "note": "no fine-tuning; inference time only",
+    "device": "cuda"
+  }
+}

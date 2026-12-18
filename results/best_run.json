@@ -1,0 +1,5 @@
+{
+  "run_name": "ft_t5_small_cfg_c_lr0.0005_bs32_ep4",
+  "checkpoint": "checkpoints\\best",
+  "val_rougeL": 0.3241625629272688
+}
