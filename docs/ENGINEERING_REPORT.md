@@ -1,6 +1,6 @@
 # Engineering Report: InboxBrief
 
-Topic 6, Product 6 (FineTuneFleet) · Variant B: short-email summarization
+**Author:** Komal Khan · AIT-204, Topic 6, Product 6 (FineTuneFleet) · Variant B: short-email summarization
 
 ## 1. Decision justification
 

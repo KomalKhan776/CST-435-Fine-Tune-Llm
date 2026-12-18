@@ -1,6 +1,6 @@
 # FleetDeck: InboxBrief dashboard (Product 6B, individual)
 
-**Author:** Saadat
+**Author:** Komal Khan
 
 | Deliverable | Link |
 |---|---|
